@@ -43,6 +43,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $dateInscription = null;
 
+    public function __construct()
+    {
+        $this->dateInscription = new \DateTimeImmutable();
+    }
+
     public function getId(): ?int
     {
         return $this->id;
