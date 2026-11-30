@@ -1,0 +1,27 @@
+services:
+
+  application:
+    build: .
+    container_name: covoiturage-application
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8081:8000"
+    depends_on:
+      - base_de_donnees
+
+  base_de_donnees:
+    image: mysql:8.0
+    container_name: covoiturage-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: covoiturage
+      MYSQL_USER: covoiturage_user
+      MYSQL_PASSWORD: covoiturage_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - donnees_mysql:/var/lib/mysql
+
+volumes:
+  donnees_mysql:
