@@ -43,6 +43,9 @@ class Reservation
     #[ORM\JoinColumn(nullable: false)]
     private ?EtapeTrajet $etapeArrivee = null;
 
+    #[ORM\OneToOne(mappedBy: 'reservation', cascade: ['persist', 'remove'])]
+    private ?Paiement $paiement = null;
+
     public function __construct()
     {
         $this->dateReservation = new \DateTimeImmutable();
@@ -134,6 +137,23 @@ class Reservation
     public function setEtapeArrivee(EtapeTrajet $etapeArrivee): static
     {
         $this->etapeArrivee = $etapeArrivee;
+
+        return $this;
+    }
+
+    public function getPaiement(): ?Paiement
+    {
+        return $this->paiement;
+    }
+
+    public function setPaiement(Paiement $paiement): static
+    {
+        // set the owning side of the relation if necessary
+        if ($paiement->getReservation() !== $this) {
+            $paiement->setReservation($this);
+        }
+
+        $this->paiement = $paiement;
 
         return $this;
     }
