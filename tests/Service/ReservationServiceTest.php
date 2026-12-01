@@ -131,6 +131,46 @@ class ReservationServiceTest extends KernelTestCase
 
         $this->reservationService->creerReservation($reservation3);
     }
+    public function testReservationsSurPortionsNonChevauchantesSontAcceptees(): void
+    {
+        [$trajet, $etapes, $passager] = $this->creerContexte(1);
+
+        // Première réservation : portion 1.
+        $reservation1 = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[1],
+            1
+        );
+
+        $this->reservationService->creerReservation($reservation1);
+
+        // Deuxième réservation : portion 3.
+        // On ajoute une quatrième étape pour disposer d'une portion distincte.
+        $etape4 = (new EtapeTrajet())
+            ->setVilleDepart('Casablanca')
+            ->setVilleArrivee('Rabat')
+            ->setOrdre(4)
+            ->setHeureDepart((new \DateTimeImmutable('+2 days'))->setTime(14, 0))
+            ->setHeureArrivee((new \DateTimeImmutable('+2 days'))->setTime(16, 0))
+            ->setPrixParPlace('80.00');
+
+        $trajet->addEtape($etape4);
+        $this->entityManager->persist($etape4);
+        $this->entityManager->flush();
+
+        $reservation2 = $this->creerReservation(
+            $passager,
+            $etapes[2],
+            $etape4,
+            1
+        );
+
+        $this->reservationService->creerReservation($reservation2);
+
+        self::assertNotNull($reservation1->getId());
+        self::assertNotNull($reservation2->getId());
+    }
 
     private function creerContexte(int $capacite): array
     {
