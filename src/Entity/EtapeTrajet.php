@@ -78,4 +78,5 @@ class EtapeTrajet
 
         return $this;
     }
+    
 }
