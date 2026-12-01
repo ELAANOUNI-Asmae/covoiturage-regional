@@ -172,6 +172,65 @@ class ReservationServiceTest extends KernelTestCase
         self::assertNotNull($reservation2->getId());
     }
 
+public function testReservationSurTrajetAnnuleeEstRefusee(): void
+{
+    [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+    $trajet->setStatut(Trajet::STATUT_ANNULE);
+
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage('Impossible de réserver un trajet annulé.');
+
+    $this->creerReservation(
+        $passager,
+        $etapes[0],
+        $etapes[1],
+        1
+    );
+}
+
+    public function testReservationSurTrajetNonPublieEstRefusee(): void
+    {
+        [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+        $trajet->setStatut(Trajet::STATUT_EN_COURS);
+
+        $reservation = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[1],
+            1
+        );
+
+        $this->expectException(\DomainException::class);
+
+        $this->reservationService->creerReservation($reservation);
+    }
+
+    public function testReservationAvecZeroPlaceEstRefusee(): void
+{
+    $reservation = new Reservation();
+
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage(
+        'Le nombre de places doit être supérieur à zéro.'
+    );
+
+    $reservation->setNombrePlaces(0);
+}
+
+public function testReservationAvecNombreNegatifDePlacesEstRefusee(): void
+{
+    $reservation = new Reservation();
+
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage(
+        'Le nombre de places doit être supérieur à zéro.'
+    );
+
+    $reservation->setNombrePlaces(-1);
+}
+
     private function creerContexte(int $capacite): array
     {
         $conducteur = (new Utilisateur())
