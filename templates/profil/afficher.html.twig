@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil de {{ utilisateur.prenom }} {{ utilisateur.nom }}{% endblock %}
+
+{% block body %}
+
+    <h1>Profil de {{ utilisateur.prenom }} {{ utilisateur.nom }}</h1>
+
+    <section class="card">
+
+        <h2>Informations générales</h2>
+
+        <p>
+            <strong>Nom :</strong>
+            {{ utilisateur.nom }}
+        </p>
+
+        <p>
+            <strong>Prénom :</strong>
+            {{ utilisateur.prenom }}
+        </p>
+
+        <p>
+            <strong>Membre depuis :</strong>
+            {{ utilisateur.dateInscription|date('d/m/Y') }}
+        </p>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Évaluation</h2>
+
+        {% if noteMoyenne is not null %}
+
+            <p>
+                <strong>Note moyenne :</strong>
+                {{ noteMoyenne }}/5
+            </p>
+
+            <p>
+                <strong>Nombre d'avis :</strong>
+                {{ avis|length }}
+            </p>
+
+        {% else %}
+
+            <p>Cet utilisateur n'a pas encore reçu d'avis.</p>
+
+        {% endif %}
+
+    </section>
+
+    <section class="card">
+
+        <h2>Avis reçus</h2>
+
+        {% if avis is empty %}
+
+            <div class="empty">
+                Aucun avis pour le moment.
+            </div>
+
+        {% else %}
+
+            {% for evaluation in avis %}
+
+                <article class="card">
+
+                    <p>
+                        <strong>Auteur :</strong>
+                        {{ evaluation.auteur.prenom }}
+                        {{ evaluation.auteur.nom }}
+                    </p>
+
+                    <p>
+                        <strong>Note :</strong>
+                        {{ evaluation.note }}/5
+                    </p>
+
+                    {% if evaluation.commentaire %}
+                        <p>
+                            <strong>Commentaire :</strong>
+                            {{ evaluation.commentaire }}
+                        </p>
+                    {% else %}
+                        <p>Aucun commentaire.</p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Date :</strong>
+                        {{ evaluation.dateAvis|date('d/m/Y à H:i') }}
+                    </p>
+
+                </article>
+
+            {% endfor %}
+
+        {% endif %}
+
+    </section>
+
+    <a href="{{ path('accueil') }}" class="btn btn-primary">
+        Retour à l'accueil
+    </a>
+
+{% endblock %}

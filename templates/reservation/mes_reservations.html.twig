@@ -33,7 +33,17 @@
                         👤 Conducteur :
                         {{ reservation.etapeDepart.trajet.conducteur.prenom }}
                         {{ reservation.etapeDepart.trajet.conducteur.nom }}
+
+                        <br>
+
+                        <a href="{{ path('utilisateur_profil', {
+                            id: reservation.etapeDepart.trajet.conducteur.id
+                        }) }}">
+                            Voir le profil du conducteur
+                        </a>
                     </span>
+
+
 
                     <span>
                         📅 Départ :

@@ -104,6 +104,18 @@
                                             {{ reservation.passager.prenom }}
                                             {{ reservation.passager.nom }}
                                         </td>
+                                        <td>
+    {{ reservation.passager.prenom }}
+    {{ reservation.passager.nom }}
+
+    <br>
+
+    <a href="{{ path('utilisateur_profil', {
+        id: reservation.passager.id
+    }) }}">
+        Voir le profil
+    </a>
+</td>
 
                                         <td>
                                             {{ reservation.etapeDepart.villeDepart }}
