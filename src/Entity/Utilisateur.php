@@ -51,10 +51,17 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Vehicule::class, mappedBy: 'proprietaire')]
     private Collection $vehicules;
 
+    /**
+     * @var Collection<int, Trajet>
+     */
+    #[ORM\OneToMany(targetEntity: Trajet::class, mappedBy: 'conducteur')]
+    private Collection $trajetsConduits;
+
     public function __construct()
     {
         $this->dateInscription = new \DateTimeImmutable();
         $this->vehicules = new ArrayCollection();
+        $this->trajetsConduits = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -199,6 +206,24 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
         if (!$this->vehicules->contains($vehicule)) {
             $this->vehicules->add($vehicule);
             $vehicule->setProprietaire($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Trajet>
+     */
+    public function getTrajetsConduits(): Collection
+    {
+        return $this->trajetsConduits;
+    }
+
+    public function addTrajetsConduit(Trajet $trajetsConduit): static
+    {
+        if (!$this->trajetsConduits->contains($trajetsConduit)) {
+            $this->trajetsConduits->add($trajetsConduit);
+            $trajetsConduit->setConducteur($this);
         }
 
         return $this;
