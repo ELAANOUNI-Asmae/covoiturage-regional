@@ -94,6 +94,43 @@ class ReservationServiceTest extends KernelTestCase
             $deuxiemeReservation
         );
     }
+    public function testReservationsSurPortionsQuiSeChevauchentRespectentLaCapacite(): void
+    {
+        [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+        // Première réservation : portions 1 et 2.
+        $reservation1 = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[1],
+            1
+        );
+
+        $this->reservationService->creerReservation($reservation1);
+
+        // Deuxième réservation : portions 2 et 3.
+        $reservation2 = $this->creerReservation(
+            $passager,
+            $etapes[1],
+            $etapes[2],
+            1
+        );
+
+        $this->reservationService->creerReservation($reservation2);
+
+        // Les deux réservations utilisent déjà les deux places
+        // disponibles sur la portion 2.
+        $reservation3 = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[2],
+            1
+        );
+
+        $this->expectException(\DomainException::class);
+
+        $this->reservationService->creerReservation($reservation3);
+    }
 
     private function creerContexte(int $capacite): array
     {
