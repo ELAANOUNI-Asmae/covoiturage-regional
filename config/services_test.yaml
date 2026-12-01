@@ -1,0 +1,5 @@
+services:
+    App\Service\ReservationService:
+        autowire: true
+        autoconfigure: true
+        public: true

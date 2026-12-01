@@ -1,0 +1,191 @@
+<?php
+
+namespace App\Tests\Service;
+
+use App\Entity\EtapeTrajet;
+use App\Entity\Reservation;
+use App\Entity\Trajet;
+use App\Entity\Utilisateur;
+use App\Entity\Vehicule;
+use App\Service\ReservationService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+
+class ReservationServiceTest extends KernelTestCase
+{
+    private EntityManagerInterface $entityManager;
+    private ReservationService $reservationService;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        self::bootKernel();
+
+        $this->entityManager = static::getContainer()
+            ->get(EntityManagerInterface::class);
+
+        $this->reservationService = static::getContainer()
+            ->get(ReservationService::class);
+
+        // Transaction externe pour isoler chaque test.
+        $this->entityManager->getConnection()->beginTransaction();
+    }
+
+    protected function tearDown(): void
+    {
+        $connexion = $this->entityManager->getConnection();
+
+        if ($connexion->isTransactionActive()) {
+            $connexion->rollBack();
+        }
+
+        parent::tearDown();
+    }
+
+    public function testReservationValideEstAcceptee(): void
+    {
+        [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+        $reservation = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[1],
+            1
+        );
+
+        $this->reservationService->creerReservation($reservation);
+
+        self::assertNotNull($reservation->getId());
+        self::assertSame('150.00', $reservation->getPrixTotal());
+        self::assertSame(
+            Reservation::STATUT_EN_ATTENTE,
+            $reservation->getStatut()
+        );
+    }
+
+    public function testReservationDepassantCapaciteEstRefusee(): void
+    {
+        [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+        // Première réservation : les deux places disponibles.
+        $premiereReservation = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[1],
+            2
+        );
+
+        $this->reservationService->creerReservation(
+            $premiereReservation
+        );
+
+        // Deuxième réservation : une place supplémentaire.
+        $deuxiemeReservation = $this->creerReservation(
+            $passager,
+            $etapes[0],
+            $etapes[1],
+            1
+        );
+
+        $this->expectException(\DomainException::class);
+
+        $this->reservationService->creerReservation(
+            $deuxiemeReservation
+        );
+    }
+
+    private function creerContexte(int $capacite): array
+    {
+        $conducteur = (new Utilisateur())
+            ->setEmail('conducteur-test@example.com')
+            ->setNom('Test')
+            ->setPrenom('Conducteur')
+            ->setTelephone('0612345678')
+            ->setPassword('mot-de-passe-test')
+            ->setRoles(['ROLE_USER']);
+
+        $passager = (new Utilisateur())
+            ->setEmail('passager-test@example.com')
+            ->setNom('Test')
+            ->setPrenom('Passager')
+            ->setTelephone('0698765432')
+            ->setPassword('mot-de-passe-test')
+            ->setRoles(['ROLE_USER']);
+
+        $vehicule = (new Vehicule())
+            ->setMarque('Dacia')
+            ->setModele('Logan')
+            ->setImmatriculation('11111-A-1')
+            ->setCouleur('Blanc')
+            ->setNombrePlaces($capacite);
+
+        $conducteur->addVehicule($vehicule);
+
+        $trajet = (new Trajet())
+            ->setDateHeureDepart(
+                (new \DateTimeImmutable('+2 days'))->setTime(8, 0)
+            )
+            ->setStatut(Trajet::STATUT_PUBLIE);
+
+        $conducteur->addTrajetsConduit($trajet);
+        $vehicule->addTrajet($trajet);
+        $trajet->setNombrePlaces($capacite);
+
+        $date = (new \DateTimeImmutable('+2 days'))->setTime(8, 0);
+
+        $etapes = [];
+
+        $villes = [
+            ['Agadir', 'Taroudant', '50.00'],
+            ['Taroudant', 'Marrakech', '100.00'],
+            ['Marrakech', 'Casablanca', '120.00'],
+        ];
+
+        foreach ($villes as $index => $ville) {
+            $ordre = $index + 1;
+
+            $etape = (new EtapeTrajet())
+                ->setVilleDepart($ville[0])
+                ->setVilleArrivee($ville[1])
+                ->setOrdre($ordre)
+                ->setHeureDepart(
+                    $date->modify('+' . (($ordre - 1) * 2) . ' hours')
+                )
+                ->setHeureArrivee(
+                    $date->modify('+' . ($ordre * 2) . ' hours')
+                )
+                ->setPrixParPlace($ville[2]);
+
+            $trajet->addEtape($etape);
+
+            $etapes[] = $etape;
+        }
+
+        $this->entityManager->persist($conducteur);
+        $this->entityManager->persist($passager);
+        $this->entityManager->persist($vehicule);
+        $this->entityManager->persist($trajet);
+
+        foreach ($etapes as $etape) {
+            $this->entityManager->persist($etape);
+        }
+
+        $this->entityManager->flush();
+
+        return [$trajet, $etapes, $passager];
+    }
+
+    private function creerReservation(
+        Utilisateur $passager,
+        EtapeTrajet $depart,
+        EtapeTrajet $arrivee,
+        int $nombrePlaces
+    ): Reservation {
+        return (new Reservation())
+            ->setPassager($passager)
+            ->setEtapeDepart($depart)
+            ->setEtapeArrivee($arrivee)
+            ->setNombrePlaces($nombrePlaces);
+    }
+}
