@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\EtapeTrajet;
 use App\Entity\Reservation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,28 +17,28 @@ class ReservationRepository extends ServiceEntityRepository
         parent::__construct($registry, Reservation::class);
     }
 
-//    /**
-//     * @return Reservation[] Returns an array of Reservation objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Reservation
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * Calcule le nombre de places réservées sur une portion précise.
+     */
+    public function compterPlacesReserveesSurPortion(
+        EtapeTrajet $portion
+    ): int {
+        return (int) $this->createQueryBuilder('r')
+            ->select('COALESCE(SUM(r.nombrePlaces), 0)')
+            ->innerJoin('r.etapeDepart', 'depart')
+            ->innerJoin('r.etapeArrivee', 'arrivee')
+            ->andWhere('depart.trajet = :trajet')
+            ->andWhere('arrivee.trajet = :trajet')
+            ->andWhere('depart.ordre <= :ordre')
+            ->andWhere('arrivee.ordre >= :ordre')
+            ->andWhere('r.statut IN (:statuts)')
+            ->setParameter('trajet', $portion->getTrajet())
+            ->setParameter('ordre', $portion->getOrdre())
+            ->setParameter('statuts', [
+                Reservation::STATUT_EN_ATTENTE,
+                Reservation::STATUT_CONFIRME,
+            ])
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

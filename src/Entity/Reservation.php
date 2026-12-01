@@ -63,11 +63,17 @@ class Reservation
     }
 
     public function setNombrePlaces(int $nombrePlaces): static
-    {
-        $this->nombrePlaces = $nombrePlaces;
+        {
+            if ($nombrePlaces <= 0) {
+                throw new \InvalidArgumentException(
+                    'Le nombre de places doit être supérieur à zéro.'
+                );
+            }
 
-        return $this;
-    }
+            $this->nombrePlaces = $nombrePlaces;
+
+            return $this;
+        }
 
     public function getPrixTotal(): ?string
     {
@@ -88,6 +94,19 @@ class Reservation
 
     public function setStatut(string $statut): static
     {
+        $statutsAutorises = [
+            self::STATUT_EN_ATTENTE,
+            self::STATUT_CONFIRME,
+            self::STATUT_ANNULE,
+            self::STATUT_TERMINE,
+        ];
+
+        if (!in_array($statut, $statutsAutorises, true)) {
+            throw new \InvalidArgumentException(
+                'Statut de réservation invalide.'
+            );
+        }
+
         $this->statut = $statut;
 
         return $this;
@@ -124,7 +143,15 @@ class Reservation
 
     public function setEtapeDepart(EtapeTrajet $etapeDepart): static
     {
+        $ancienneEtape = $this->etapeDepart;
         $this->etapeDepart = $etapeDepart;
+
+        try {
+            $this->verifierCoherenceEtapes();
+        } catch (\InvalidArgumentException $exception) {
+            $this->etapeDepart = $ancienneEtape;
+            throw $exception;
+        }
 
         return $this;
     }
@@ -136,7 +163,15 @@ class Reservation
 
     public function setEtapeArrivee(EtapeTrajet $etapeArrivee): static
     {
+        $ancienneEtape = $this->etapeArrivee;
         $this->etapeArrivee = $etapeArrivee;
+
+        try {
+            $this->verifierCoherenceEtapes();
+        } catch (\InvalidArgumentException $exception) {
+            $this->etapeArrivee = $ancienneEtape;
+            throw $exception;
+        }
 
         return $this;
     }
@@ -154,6 +189,100 @@ class Reservation
         }
 
         $this->paiement = $paiement;
+
+        return $this;
+    }
+
+    private function verifierCoherenceEtapes(): void
+    {
+        if ($this->etapeDepart === null || $this->etapeArrivee === null) {
+            return;
+        }
+
+        $trajetDepart = $this->etapeDepart->getTrajet();
+        $trajetArrivee = $this->etapeArrivee->getTrajet();
+
+        if ($trajetDepart !== $trajetArrivee) {
+            throw new \InvalidArgumentException(
+                'Les deux étapes doivent appartenir au même trajet.'
+            );
+        }
+        if (
+            $this->etapeDepart->getOrdre() === null
+            || $this->etapeArrivee->getOrdre() === null
+        ) {
+            throw new \InvalidArgumentException(
+                "L'ordre des deux étapes doit être renseigné."
+            );
+        }
+        if ($this->etapeDepart->getOrdre() > $this->etapeArrivee->getOrdre()) {
+            throw new \InvalidArgumentException(
+                "L'étape de départ doit précéder l'étape d'arrivée."
+            );
+        }
+
+        if ($trajetDepart->getStatut() === Trajet::STATUT_ANNULE) {
+            throw new \InvalidArgumentException(
+                'Impossible de réserver un trajet annulé.'
+            );
+        }
+    }
+
+    public function calculerPrixTotal(): static
+    {
+        $this->verifierCoherenceEtapes();
+
+        if ($this->etapeDepart === null || $this->etapeArrivee === null) {
+            throw new \LogicException(
+                'Les étapes de départ et d’arrivée doivent être renseignées.'
+            );
+        }
+
+        if ($this->nombrePlaces === null || $this->nombrePlaces <= 0) {
+            throw new \LogicException(
+                'Le nombre de places doit être renseigné.'
+            );
+        }
+
+        $trajet = $this->etapeDepart->getTrajet();
+
+        if ($trajet === null) {
+            throw new \LogicException('Le trajet est introuvable.');
+        }
+
+        $ordreDepart = $this->etapeDepart->getOrdre();
+        $ordreArrivee = $this->etapeArrivee->getOrdre();
+
+        $totalCentimes = 0;
+
+        foreach ($trajet->getEtapes() as $etape) {
+            $ordre = $etape->getOrdre();
+
+            if ($ordre >= $ordreDepart && $ordre <= $ordreArrivee) {
+                $prix = $etape->getPrixParPlace();
+
+                if ($prix === null || !is_numeric($prix) || (float) $prix < 0) {
+                    throw new \LogicException(
+                        'Une étape possède un prix invalide.'
+                    );
+                }
+
+                $prixFormate = number_format((float) $prix, 2, '.', '');
+                $partiesPrix = explode('.', $prixFormate);
+
+                $totalCentimes += ((int) $partiesPrix[0] * 100)
+                    + (int) $partiesPrix[1];
+            }
+        }
+
+        $prixTotalCentimes = $totalCentimes * $this->nombrePlaces;
+
+        $this->prixTotal = number_format(
+            $prixTotalCentimes / 100,
+            2,
+            '.',
+            ''
+        );
 
         return $this;
     }
