@@ -230,11 +230,45 @@ public function testReservationAvecNombreNegatifDePlacesEstRefusee(): void
 
     $reservation->setNombrePlaces(-1);
 }
+public function testReservationAvecEtapesDeTrajetsDifferentsEstRefusee(): void
+{
+    [$trajet1, $etapes1, $passager] = $this->creerContexte(2);
+    [$trajet2, $etapes2] = $this->creerContexte(2);
+
+    $reservation = new Reservation();
+    $reservation->setPassager($passager);
+    $reservation->setEtapeDepart($etapes1[0]);
+
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage(
+        'Les deux étapes doivent appartenir au même trajet.'
+    );
+
+    $reservation->setEtapeArrivee($etapes2[1]);
+}
+
+public function testReservationAvecOrdreInverseEstRefusee(): void
+{
+    [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+    $reservation = new Reservation();
+    $reservation->setPassager($passager);
+    $reservation->setEtapeDepart($etapes[1]);
+
+    $this->expectException(\InvalidArgumentException::class);
+    $this->expectExceptionMessage(
+        "L'étape de départ doit précéder l'étape d'arrivée."
+    );
+
+    $reservation->setEtapeArrivee($etapes[0]);
+}
 
     private function creerContexte(int $capacite): array
     {
+        $identifiant = bin2hex(random_bytes(6));
+
         $conducteur = (new Utilisateur())
-            ->setEmail('conducteur-test@example.com')
+            ->setEmail('conducteur-'.$identifiant.'@example.com')
             ->setNom('Test')
             ->setPrenom('Conducteur')
             ->setTelephone('0612345678')
@@ -242,7 +276,7 @@ public function testReservationAvecNombreNegatifDePlacesEstRefusee(): void
             ->setRoles(['ROLE_USER']);
 
         $passager = (new Utilisateur())
-            ->setEmail('passager-test@example.com')
+            ->setEmail('passager-'.$identifiant.'@example.com')
             ->setNom('Test')
             ->setPrenom('Passager')
             ->setTelephone('0698765432')
