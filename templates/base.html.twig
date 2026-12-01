@@ -1,68 +1,82 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Covoiturage{% endblock %}</title>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        {% block stylesheets %}
-        {% endblock %}
+    <title>{% block title %}Covoiturage régional{% endblock %}</title>
 
-        {% block javascripts %}
-        {% endblock %}
-    </head>
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
-    <body>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}{% endblock %}
+</head>
 
-        <header>
-            <nav>
-                <a href="{{ path('accueil') }}">Accueil</a>
+<body>
 
-                <a href="{{ path('recherche_trajets') }}">Rechercher un trajet</a>
+<header class="site-header">
+    <nav class="nav-container">
 
-                {% if app.user %}
+        <a class="logo" href="{{ path('accueil') }}">
+            🚗 Covoiturage régional
+        </a>
 
-                    <a href="{{ path('mes_reservations') }}">
-                        Mes réservations
-                    </a>
+        <div class="nav-links">
 
-                    <form method="POST" action="{{ path('app_logout') }}"
-                          style="display: inline;">
+            <a href="{{ path('accueil') }}">Accueil</a>
 
-                        <input
-                            type="hidden"
-                            name="_token"
-                            value="{{ csrf_token('logout') }}"
-                        >
+            <a href="{{ path('recherche_trajets') }}">
+                Rechercher
+            </a>
 
-                        <button type="submit">
-                            Déconnexion
-                        </button>
+            {% if app.user %}
 
-                    </form>
+                <a href="{{ path('mes_reservations') }}">
+                    Mes réservations
+                </a>
 
-                {% else %}
+                <a href="{{ path('tableau_bord_conducteur') }}">
+                    Tableau de bord
+                </a>
 
-                    <a href="{{ path('app_login') }}">
-                        Connexion
-                    </a>
+                <form method="post" action="{{ path('app_logout') }}">
+                    <input
+                        type="hidden"
+                        name="_csrf_token"
+                        value="{{ csrf_token('logout') }}"
+                    >
+                    <button type="submit">Déconnexion</button>
+                </form>
 
-                {% endif %}
-            </nav>
-        </header>
+            {% else %}
 
-        <hr>
+                <a href="{{ path('app_login') }}">Connexion</a>
 
-        {% for message in app.flashes('success') %}
-            <p style="color: green;">{{ message }}</p>
-        {% endfor %}
+            {% endif %}
 
-        {% for message in app.flashes('error') %}
-            <p style="color: red;">{{ message }}</p>
-        {% endfor %}
+        </div>
+    </nav>
+</header>
 
-        <main>
-            {% block body %}{% endblock %}
-        </main>
+{% for message in app.flashes('success') %}
+    <div class="flash flash-success">
+        {{ message }}
+    </div>
+{% endfor %}
 
-    </body>
+{% for message in app.flashes('error') %}
+    <div class="flash flash-error">
+        {{ message }}
+    </div>
+{% endfor %}
+
+<main>
+    {% block body %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <p>© {{ "now"|date("Y") }} Covoiturage régional — Voyagez ensemble.</p>
+</footer>
+
+</body>
 </html>

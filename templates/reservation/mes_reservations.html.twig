@@ -6,23 +6,20 @@
 
     <h1>Mes réservations</h1>
 
-    {% for message in app.flashes('success') %}
-        <p style="color: green;">{{ message }}</p>
-    {% endfor %}
-
-    {% for message in app.flashes('error') %}
-        <p style="color: red;">{{ message }}</p>
-    {% endfor %}
-
     {% if reservations is empty %}
 
-        <p>Vous n'avez aucune réservation pour le moment.</p>
+        <div class="empty">
+            <p>Vous n'avez aucune réservation pour le moment.</p>
+            <a href="{{ path('recherche_trajets') }}" class="btn">
+                Rechercher un trajet
+            </a>
+        </div>
 
     {% else %}
 
         {% for reservation in reservations %}
 
-            <article style="border: 1px solid #ccc; padding: 20px; margin-bottom: 20px;">
+            <article class="result-card">
 
                 <h2>
                     {{ reservation.etapeDepart.villeDepart }}
@@ -30,30 +27,33 @@
                     {{ reservation.etapeArrivee.villeArrivee }}
                 </h2>
 
-                <p>
-                    Conducteur :
-                    {{ reservation.etapeDepart.trajet.conducteur.prenom }}
-                    {{ reservation.etapeDepart.trajet.conducteur.nom }}
-                </p>
+                <div class="details">
+
+                    <span>
+                        👤 Conducteur :
+                        {{ reservation.etapeDepart.trajet.conducteur.prenom }}
+                        {{ reservation.etapeDepart.trajet.conducteur.nom }}
+                    </span>
+
+                    <span>
+                        📅 Départ :
+                        {{ reservation.etapeDepart.heureDepart|date('d/m/Y H:i') }}
+                    </span>
+
+                    <span>
+                        🕒 Arrivée :
+                        {{ reservation.etapeArrivee.heureArrivee|date('d/m/Y H:i') }}
+                    </span>
+
+                    <span>
+                        💺 Places : {{ reservation.nombrePlaces }}
+                    </span>
+
+                </div>
 
                 <p>
-                    Date du départ :
-                    {{ reservation.etapeDepart.heureDepart|date('d/m/Y H:i') }}
-                </p>
-
-                <p>
-                    Date d'arrivée :
-                    {{ reservation.etapeArrivee.heureArrivee|date('d/m/Y H:i') }}
-                </p>
-
-                <p>
-                    Nombre de places :
-                    {{ reservation.nombrePlaces }}
-                </p>
-
-                <p>
-                    Prix total :
-                    {{ reservation.prixTotal }} DH
+                    <strong>Prix total :</strong>
+                    <span class="price">{{ reservation.prixTotal }} DH</span>
                 </p>
 
                 <p>
@@ -62,20 +62,16 @@
                 </p>
 
                 <p>
-                    Statut :
+                    <strong>Statut :</strong>
 
                     {% if reservation.statut == 'EN_ATTENTE' %}
-                        <span style="color: orange;">En attente</span>
-
+                        <span style="color: #c27b12;">En attente</span>
                     {% elseif reservation.statut == 'CONFIRMEE' %}
-                        <span style="color: green;">Confirmée</span>
-
+                        <span style="color: #176b50;">Confirmée</span>
                     {% elseif reservation.statut == 'ANNULEE' %}
-                        <span style="color: red;">Annulée</span>
-
+                        <span style="color: #b83232;">Annulée</span>
                     {% elseif reservation.statut == 'TERMINEE' %}
-                        <span style="color: gray;">Terminée</span>
-
+                        <span style="color: #68746f;">Terminée</span>
                     {% else %}
                         {{ reservation.statut }}
                     {% endif %}
@@ -97,7 +93,7 @@
                             value="{{ csrf_token('annuler_reservation_' ~ reservation.id) }}"
                         >
 
-                        <button type="submit">
+                        <button type="submit" class="btn-danger">
                             Annuler la réservation
                         </button>
 
@@ -110,9 +106,5 @@
         {% endfor %}
 
     {% endif %}
-
-    <a href="{{ path('recherche_trajets') }}">
-        Rechercher un trajet
-    </a>
 
 {% endblock %}

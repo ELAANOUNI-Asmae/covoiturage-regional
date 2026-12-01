@@ -41,4 +41,25 @@ class ReservationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+    /**
+ * Récupère les réservations associées à un trajet.
+ *
+ * @return Reservation[]
+ */
+public function trouverReservationsDuTrajet(
+    \App\Entity\Trajet $trajet
+): array {
+    return $this->createQueryBuilder('r')
+        ->innerJoin('r.etapeDepart', 'depart')
+        ->addSelect('depart')
+        ->innerJoin('r.etapeArrivee', 'arrivee')
+        ->addSelect('arrivee')
+        ->innerJoin('r.passager', 'passager')
+        ->addSelect('passager')
+        ->where('depart.trajet = :trajet')
+        ->setParameter('trajet', $trajet)
+        ->orderBy('r.dateReservation', 'DESC')
+        ->getQuery()
+        ->getResult();
+}
 }

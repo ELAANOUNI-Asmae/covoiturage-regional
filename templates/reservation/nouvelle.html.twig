@@ -4,46 +4,49 @@
 
 {% block body %}
 
-    <h1>Réserver un trajet</h1>
+    <section class="card" style="max-width: 700px; margin: auto;">
 
-    <h2>
-        {{ depart.villeDepart }}
-        →
-        {{ arrivee.villeArrivee }}
-    </h2>
+        <h1>Réserver un trajet</h1>
 
-    <p>
-        Conducteur :
-        {{ trajet.conducteur.prenom }}
-        {{ trajet.conducteur.nom }}
-    </p>
+        <h2>
+            {{ depart.villeDepart }}
+            →
+            {{ arrivee.villeArrivee }}
+        </h2>
 
-    <p>
-        Départ : {{ depart.heureDepart|date('d/m/Y H:i') }}
-    </p>
+        <div class="details">
+            <span>
+                👤 Conducteur :
+                {{ trajet.conducteur.prenom }}
+                {{ trajet.conducteur.nom }}
+            </span>
 
-    <p>
-        Arrivée : {{ arrivee.heureArrivee|date('d/m/Y H:i') }}
-    </p>
+            <span>
+                📅 Départ :
+                {{ depart.heureDepart|date('d/m/Y H:i') }}
+            </span>
 
-    {% if erreur %}
-        <p style="color: red;">
-            {{ erreur }}
-        </p>
-    {% endif %}
+            <span>
+                🕒 Arrivée :
+                {{ arrivee.heureArrivee|date('d/m/Y H:i') }}
+            </span>
+        </div>
 
-    <form method="POST">
+        {% if erreur %}
+            <div class="error">
+                {{ erreur }}
+            </div>
+        {% endif %}
 
-        <input
-            type="hidden"
-            name="_token"
-            value="{{ csrf_token('reservation_' ~ trajet.id) }}"
-        >
+        <form method="POST">
 
-        <div>
-            <label for="nombrePlaces">
-                Nombre de places
-            </label>
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('reservation_' ~ trajet.id) }}"
+            >
+
+            <label for="nombrePlaces">Nombre de places</label>
 
             <input
                 type="number"
@@ -54,25 +57,24 @@
                 value="{{ nombrePlaces }}"
                 required
             >
-        </div>
 
-        {% if prixEstime is not null %}
-            <p>
-                Prix total estimé :
-                <strong>{{ prixEstime }} DH</strong>
-            </p>
-        {% endif %}
+            {% if prixEstime is not null %}
+                <p>
+                    Prix total estimé :
+                    <strong class="price">{{ prixEstime }} DH</strong>
+                </p>
+            {% endif %}
 
-        <button type="submit">
-            Confirmer la réservation
-        </button>
+            <button type="submit">
+                Confirmer la réservation
+            </button>
 
-    </form>
+            <a href="{{ path('recherche_trajets') }}" class="btn btn-secondary">
+                Retour à la recherche
+            </a>
 
-    <p>
-        <a href="{{ path('recherche_trajets') }}">
-            Retour à la recherche
-        </a>
-    </p>
+        </form>
+
+    </section>
 
 {% endblock %}

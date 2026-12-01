@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord conducteur{% endblock %}
+
+{% block body %}
+
+    <h1>Tableau de bord conducteur</h1>
+
+    <p>
+        Bienvenue {{ app.user.prenom }} {{ app.user.nom }}.
+    </p>
+
+    {% if tableaux is empty %}
+
+        <div class="empty">
+            <h2>Aucun trajet publié</h2>
+            <p>Vous n'avez publié aucun trajet pour le moment.</p>
+        </div>
+
+    {% else %}
+
+        {% for tableau in tableaux %}
+
+            {% set trajet = tableau.trajet %}
+            {% set etapes = tableau.etapes %}
+
+            <section class="card">
+
+                <h2>Trajet #{{ trajet.id }}</h2>
+
+                <p>
+                    <strong>Statut :</strong>
+                    {{ trajet.statut }}
+                </p>
+
+                <p>
+                    <strong>Date du départ :</strong>
+                    {{ trajet.dateHeureDepart|date('d/m/Y H:i') }}
+                </p>
+
+                <p>
+                    <strong>Itinéraire :</strong>
+
+                    {% if etapes is not empty %}
+                        {{ (etapes|first).villeDepart }}
+                        →
+                        {{ (etapes|last).villeArrivee }}
+                    {% else %}
+                        Itinéraire non renseigné
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Capacité du véhicule :</strong>
+                    {{ trajet.nombrePlaces }} places
+                </p>
+
+                <h3>Réservations reçues</h3>
+
+                {% if tableau.reservations is empty %}
+
+                    <div class="empty">
+                        Aucune réservation pour ce trajet.
+                    </div>
+
+                {% else %}
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Passager</th>
+                                    <th>Départ</th>
+                                    <th>Arrivée</th>
+                                    <th>Places</th>
+                                    <th>Prix total</th>
+                                    <th>Statut</th>
+                                    <th>Date de réservation</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for reservation in tableau.reservations %}
+                                    <tr>
+                                        <td>
+                                            {{ reservation.passager.prenom }}
+                                            {{ reservation.passager.nom }}
+                                        </td>
+
+                                        <td>
+                                            {{ reservation.etapeDepart.villeDepart }}
+                                        </td>
+
+                                        <td>
+                                            {{ reservation.etapeArrivee.villeArrivee }}
+                                        </td>
+
+                                        <td>{{ reservation.nombrePlaces }}</td>
+
+                                        <td>{{ reservation.prixTotal }} DH</td>
+
+                                        <td>{{ reservation.statut }}</td>
+
+                                        <td>
+                                            {{ reservation.dateReservation|date('d/m/Y H:i') }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endblock %}

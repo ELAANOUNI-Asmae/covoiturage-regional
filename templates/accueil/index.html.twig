@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Covoiturage régional{% endblock %}
+
+{% block body %}
+
+    <section class="hero">
+        <h1>Voyagez ensemble, économisez ensemble !</h1>
+
+        <p>
+            Trouvez facilement un trajet, partagez les frais
+            et voyagez avec d'autres personnes.
+        </p>
+
+        <a href="{{ path('recherche_trajets') }}" class="btn">
+            Rechercher un trajet
+        </a>
+    </section>
+
+    <section class="card">
+        <h2>Bienvenue sur notre plateforme</h2>
+
+        <p>
+            Notre plateforme facilite le covoiturage entre les villes
+            et permet aux conducteurs de partager leurs trajets
+            avec des passagers.
+        </p>
+
+        <h3>Comment ça fonctionne ?</h3>
+
+        <p>1. Recherchez un trajet selon votre ville de départ et d'arrivée.</p>
+        <p>2. Consultez les trajets disponibles et leurs informations.</p>
+        <p>3. Réservez vos places et préparez votre voyage.</p>
+    </section>
+
+{% endblock %}

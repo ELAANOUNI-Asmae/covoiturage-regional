@@ -1,0 +1,281 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7f6;
+    color: #263238;
+    line-height: 1.6;
+}
+
+/* Navigation */
+.site-header {
+    background: #176b50;
+    color: white;
+    padding: 18px 8%;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+.nav-links form {
+    margin: 0;
+}
+
+.nav-links button {
+    background: #ffffff;
+    color: #176b50;
+    padding: 9px 14px;
+}
+
+/* Contenu */
+main {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+    min-height: 65vh;
+}
+
+h1, h2, h3 {
+    color: #176b50;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+button, .btn {
+    display: inline-block;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #176b50;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+button:hover, .btn:hover {
+    background: #10523c;
+}
+
+.btn-secondary {
+    background: #64756e;
+}
+
+.btn-danger {
+    background: #b83232;
+}
+
+.btn-danger:hover {
+    background: #922525;
+}
+
+/* Formulaires */
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd5d1;
+    border-radius: 7px;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #9ac9b5;
+    border-color: #176b50;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+/* Recherche */
+.search-form {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    align-items: end;
+}
+
+.result-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin: 15px 0;
+}
+
+.price {
+    font-size: 20px;
+    font-weight: bold;
+    color: #176b50;
+}
+
+/* Messages */
+.flash {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 14px 20px;
+    border-radius: 7px;
+}
+
+.flash-success {
+    background: #dff5e8;
+    color: #176b50;
+}
+
+.flash-error {
+    background: #ffe5e5;
+    color: #a32222;
+}
+
+.error {
+    background: #ffe5e5;
+    color: #a32222;
+    padding: 15px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #68746f;
+    background: white;
+    border-radius: 12px;
+}
+
+/* Tableaux */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #dce4e0;
+    text-align: left;
+}
+
+th {
+    background: #e8f2ed;
+    color: #176b50;
+}
+
+/* Accueil */
+.hero {
+    background: #176b50;
+    color: white;
+    padding: 55px 30px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.hero h1 {
+    color: white;
+    font-size: 36px;
+}
+
+.hero p {
+    font-size: 18px;
+}
+
+.hero .btn {
+    background: white;
+    color: #176b50;
+    margin-top: 15px;
+}
+
+.site-footer {
+    background: #263b33;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 50px;
+}
+
+@media (max-width: 750px) {
+    .search-form,
+    .form-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nav-container {
+        flex-direction: column;
+    }
+
+    .nav-links {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-form,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+}

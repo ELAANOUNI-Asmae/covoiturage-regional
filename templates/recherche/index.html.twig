@@ -1,135 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rechercher un trajet - Covoiturage</title>
+{% extends 'base.html.twig' %}
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+{% block title %}Rechercher un trajet{% endblock %}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f6;
-            color: #263238;
-        }
+{% block body %}
 
-        header {
-            background: #176b50;
-            color: white;
-            padding: 25px 8%;
-        }
-
-        header h1 {
-            margin: 0;
-        }
-
-        main {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .search-card, .result-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        }
-
-        .search-form {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            align-items: end;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccd5d1;
-            border-radius: 7px;
-        }
-
-        button {
-            padding: 13px;
-            border: none;
-            border-radius: 7px;
-            background: #176b50;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        button:hover {
-            background: #10523c;
-        }
-
-        .result-card h3 {
-            color: #176b50;
-        }
-
-        .details {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 25px;
-            margin: 15px 0;
-        }
-
-        .price {
-            font-size: 20px;
-            font-weight: bold;
-            color: #176b50;
-        }
-
-        .error {
-            background: #ffe5e5;
-            color: #a32222;
-            padding: 15px;
-            border-radius: 7px;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 30px;
-            color: #68746f;
-        }
-
-        @media (max-width: 750px) {
-            .search-form {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .search-form {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>🚗 Covoiturage régional</h1>
-    <p>Voyagez ensemble, économisez ensemble.</p>
-</header>
-
-<main>
-
-    <section class="search-card">
-        <h2>Rechercher un trajet</h2>
+    <section class="card">
+        <h1>Rechercher un trajet</h1>
 
         <form method="GET"
               action="{{ path('recherche_trajets') }}"
@@ -206,13 +82,9 @@
                 </h3>
 
                 <div class="details">
-                    <span>
-                        📅 {{ trajet.heureDepart|date('d/m/Y') }}
-                    </span>
+                    <span>📅 {{ trajet.heureDepart|date('d/m/Y') }}</span>
 
-                    <span>
-                        🕒 {{ trajet.heureDepart|date('H:i') }}
-                    </span>
+                    <span>🕒 {{ trajet.heureDepart|date('H:i') }}</span>
 
                     <span>
                         👤 {{ trajet.conducteurPrenom }}
@@ -220,18 +92,21 @@
                     </span>
 
                     <span>
-                        💺 {{ trajet.placesDisponibles }} place(s) disponible(s)
+                        💺 {{ trajet.placesDisponibles }}
+                        place(s) disponible(s)
                     </span>
                 </div>
 
+                <a class="btn" href="{{ path('reservation_nouvelle', {
+                    trajetId: trajet.trajetId,
+                    etapeDepartId: trajet.etapeDepartId,
+                    etapeArriveeId: trajet.etapeArriveeId
+                }) }}">
+                    Réserver
+                </a>
+
             </article>
-            <a href="{{ path('reservation_nouvelle', {
-                trajetId: trajet.trajetId,
-                etapeDepartId: trajet.etapeDepartId,
-                etapeArriveeId: trajet.etapeArriveeId
-            }) }}">
-                <button type="button">Réserver</button>
-            </a>
+
         {% else %}
 
             <div class="empty">
@@ -242,7 +117,4 @@
 
     {% endif %}
 
-</main>
-
-</body>
-</html>
+{% endblock %}

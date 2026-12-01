@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Trajet;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Utilisateur;
 
 /**
  * @extends ServiceEntityRepository<Trajet>
@@ -68,5 +69,20 @@ class TrajetRepository extends ServiceEntityRepository
         return $queryBuilder
             ->getQuery()
             ->getScalarResult();
+    }
+
+        /**
+     * Récupère les trajets d'un conducteur.
+     *
+     * @return Trajet[]
+     */
+    public function trouverTrajetsDuConducteur(Utilisateur $conducteur): array
+    {
+        return $this->createQueryBuilder('t')
+            ->where('t.conducteur = :conducteur')
+            ->setParameter('conducteur', $conducteur)
+            ->orderBy('t.dateHeureDepart', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 }

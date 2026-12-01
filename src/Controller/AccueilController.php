@@ -2,17 +2,15 @@
 
 namespace App\Controller;
 
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-class AccueilController
+class AccueilController extends AbstractController
 {
     #[Route('/', name: 'accueil', methods: ['GET'])]
     public function index(): Response
     {
-        return new Response(
-            '<h1>Bienvenue sur notre plateforme de covoiturage !</h1>
-             <p>Voyagez ensemble, économisez ensemble.</p>'
-        );
+        return $this->render('accueil/index.html.twig');
     }
 }

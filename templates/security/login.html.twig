@@ -3,17 +3,21 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
-    <h1>Connexion</h1>
 
-    {% if error %}
-        <div style="color: red;">
-            Email ou mot de passe incorrect.
-        </div>
-    {% endif %}
+    <section class="card" style="max-width: 500px; margin: auto;">
 
-    <form method="post" action="{{ path('app_login') }}">
+        <h1>Connexion</h1>
 
-        <div>
+        <p>Connectez-vous pour accéder à votre espace personnel.</p>
+
+        {% if error %}
+            <div class="error">
+                Email ou mot de passe incorrect.
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}">
+
             <label for="username">Adresse email</label>
             <input
                 type="email"
@@ -23,9 +27,7 @@
                 required
                 autofocus
             >
-        </div>
 
-        <div>
             <label for="password">Mot de passe</label>
             <input
                 type="password"
@@ -33,15 +35,17 @@
                 name="_password"
                 required
             >
-        </div>
 
-        <input
-            type="hidden"
-            name="_csrf_token"
-            value="{{ csrf_token('authenticate') }}"
-        >
+            <input
+                type="hidden"
+                name="_csrf_token"
+                value="{{ csrf_token('authenticate') }}"
+            >
 
-        <button type="submit">Se connecter</button>
+            <button type="submit">Se connecter</button>
 
-    </form>
+        </form>
+
+    </section>
+
 {% endblock %}
