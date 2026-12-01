@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Laisser un avis{% endblock %}
+
+{% block body %}
+    <div class="container mt-4">
+        <h1>Laisser un avis</h1>
+
+        <p>
+            Vous évaluez :
+            <strong>{{ destinataire.email }}</strong>
+        </p>
+
+        <p>
+            Trajet :
+            <strong>{{ trajet.id }}</strong>
+        </p>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <form method="post">
+            <input
+                type="hidden"
+                name="_token"
+                value="{{ csrf_token('avis_' ~ trajet.id ~ '_' ~ destinataire.id) }}"
+            >
+
+            <div class="mb-3">
+                <label for="note" class="form-label">
+                    Votre note
+                </label>
+
+                <select id="note" name="note" class="form-select" required>
+                    <option value="">Choisir une note</option>
+                    {% for valeur in 1..5 %}
+                        <option value="{{ valeur }}">
+                            {{ valeur }} / 5
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="commentaire" class="form-label">
+                    Votre commentaire (facultatif)
+                </label>
+
+                <textarea
+                    id="commentaire"
+                    name="commentaire"
+                    class="form-control"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="Partagez votre expérience..."
+                ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Publier mon avis
+            </button>
+        </form>
+    </div>
+{% endblock %}

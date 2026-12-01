@@ -93,6 +93,7 @@
                                     <th>Prix total</th>
                                     <th>Statut</th>
                                     <th>Date de réservation</th>
+                                    <th>Avis</th>
                                 </tr>
                             </thead>
 
@@ -121,6 +122,22 @@
                                         <td>
                                             {{ reservation.dateReservation|date('d/m/Y H:i') }}
                                         </td>
+                                        <td>
+    {% if trajet.statut == 'TERMINE'
+        and reservation.statut == 'TERMINEE' %}
+        <a
+            href="{{ path('trajet_avis_nouveau', {
+                id: trajet.id,
+                destinataireId: reservation.passager.id
+            }) }}"
+            class="btn btn-primary"
+        >
+            Laisser un avis
+        </a>
+    {% else %}
+        —
+    {% endif %}
+</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>

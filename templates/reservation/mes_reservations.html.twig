@@ -101,10 +101,26 @@
 
                 {% endif %}
 
+                {% if reservation.statut == 'TERMINEE'
+                    and reservation.etapeDepart.trajet.statut == 'TERMINE' %}
+
+                    <a
+                        href="{{ path('trajet_avis_nouveau', {
+                            id: reservation.etapeDepart.trajet.id,
+                            destinataireId: reservation.etapeDepart.trajet.conducteur.id
+                        }) }}"
+                        class="btn"
+                    >
+                        ⭐ Laisser un avis au conducteur
+                    </a>
+
+                {% endif %}
+
             </article>
 
         {% endfor %}
 
     {% endif %}
+    
 
 {% endblock %}
