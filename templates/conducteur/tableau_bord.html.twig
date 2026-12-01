@@ -54,6 +54,23 @@
                     <strong>Capacité du véhicule :</strong>
                     {{ trajet.nombrePlaces }} places
                 </p>
+                {% if trajet.statut == 'PUBLIE' %}
+    <form
+        method="post"
+        action="{{ path('conducteur_trajet_annuler', {id: trajet.id}) }}"
+        onsubmit="return confirm('Voulez-vous vraiment annuler ce trajet ? Toutes les réservations actives seront également annulées.');"
+    >
+        <input
+            type="hidden"
+            name="_token"
+            value="{{ csrf_token('annuler_trajet_' ~ trajet.id) }}"
+        >
+
+        <button type="submit" class="btn btn-danger">
+            Annuler le trajet
+        </button>
+    </form>
+{% endif %}
 
                 <h3>Réservations reçues</h3>
 

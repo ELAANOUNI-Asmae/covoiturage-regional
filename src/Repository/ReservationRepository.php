@@ -6,6 +6,7 @@ use App\Entity\EtapeTrajet;
 use App\Entity\Reservation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Trajet;
 
 /**
  * @extends ServiceEntityRepository<Reservation>
@@ -59,6 +60,20 @@ public function trouverReservationsDuTrajet(
         ->where('depart.trajet = :trajet')
         ->setParameter('trajet', $trajet)
         ->orderBy('r.dateReservation', 'DESC')
+        ->getQuery()
+        ->getResult();
+}
+public function trouverReservationsActivesDuTrajet(Trajet $trajet): array
+{
+    return $this->createQueryBuilder('r')
+        ->join('r.etapeDepart', 'depart')
+        ->andWhere('depart.trajet = :trajet')
+        ->andWhere('r.statut IN (:statuts)')
+        ->setParameter('trajet', $trajet)
+        ->setParameter('statuts', [
+            Reservation::STATUT_EN_ATTENTE,
+            Reservation::STATUT_CONFIRME,
+        ])
         ->getQuery()
         ->getResult();
 }

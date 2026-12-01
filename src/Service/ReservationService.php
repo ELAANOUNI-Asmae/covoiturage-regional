@@ -8,6 +8,8 @@ use App\Repository\ReservationRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use DomainException;
+use App\Entity\Utilisateur;
+use App\Entity\Paiement;
 
 class ReservationService
 {
@@ -143,4 +145,65 @@ class ReservationService
             throw $exception;
         }
     }
+    public function annulerTrajetParConducteur(
+    Trajet $trajet,
+    Utilisateur $conducteur
+): void {
+    $connexion = $this->entityManager->getConnection();
+
+    $connexion->beginTransaction();
+
+    try {
+        // Verrouiller le trajet pour éviter les modifications concurrentes.
+        $this->entityManager->lock($trajet, LockMode::PESSIMISTIC_WRITE);
+
+        // Vérifier que le conducteur connecté est propriétaire du trajet.
+        if (
+            $trajet->getConducteur() === null
+            || $trajet->getConducteur()->getId() !== $conducteur->getId()
+        ) {
+            throw new DomainException(
+                'Vous ne pouvez pas annuler un trajet qui ne vous appartient pas.'
+            );
+        }
+
+        // Seul un trajet publié peut être annulé.
+        if ($trajet->getStatut() !== Trajet::STATUT_PUBLIE) {
+            throw new DomainException(
+                'Seul un trajet publié peut être annulé.'
+            );
+        }
+
+        // Annuler le trajet.
+        $trajet->setStatut(Trajet::STATUT_ANNULE);
+
+        // Annuler toutes les réservations encore actives.
+        $reservations = $this->reservationRepository
+            ->trouverReservationsActivesDuTrajet($trajet);
+
+        foreach ($reservations as $reservation) {
+            $reservation->setStatut(Reservation::STATUT_ANNULE);
+
+            // Simuler le remboursement des paiements réussis.
+            $paiement = $reservation->getPaiement();
+
+            if (
+                $paiement !== null
+                && $paiement->getStatut() === Paiement::STATUT_REUSSI
+            ) {
+                $paiement->setStatut(Paiement::STATUT_REMBOURSE);
+            }
+        }
+
+        $this->entityManager->flush();
+        $connexion->commit();
+
+    } catch (\Throwable $exception) {
+        if ($connexion->isTransactionActive()) {
+            $connexion->rollBack();
+        }
+
+        throw $exception;
+    }
+}
 }
