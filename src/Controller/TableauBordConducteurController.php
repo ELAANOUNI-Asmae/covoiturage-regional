@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Trajet;
 use App\Entity\Utilisateur;
 use App\Repository\EtapeTrajetRepository;
 use App\Repository\ReservationRepository;
@@ -30,10 +31,10 @@ class TableauBordConducteurController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        // Récupérer uniquement les trajets de l'utilisateur connecté.
         $trajets = $trajetRepository->trouverTrajetsDuConducteur($conducteur);
 
-        $tableaux = [];
+        $trajetsActifs = [];
+        $historique = [];
 
         foreach ($trajets as $trajet) {
             $etapes = $etapeTrajetRepository->findBy(
@@ -44,15 +45,25 @@ class TableauBordConducteurController extends AbstractController
             $reservations = $reservationRepository
                 ->trouverReservationsDuTrajet($trajet);
 
-            $tableaux[] = [
+            $tableau = [
                 'trajet' => $trajet,
                 'etapes' => $etapes,
                 'reservations' => $reservations,
             ];
+
+            if (in_array($trajet->getStatut(), [
+                Trajet::STATUT_TERMINE,
+                Trajet::STATUT_ANNULE,
+            ], true)) {
+                $historique[] = $tableau;
+            } else {
+                $trajetsActifs[] = $tableau;
+            }
         }
 
         return $this->render('conducteur/tableau_bord.html.twig', [
-            'tableaux' => $tableaux,
+            'tableaux' => $trajetsActifs,
+            'historique' => $historique,
         ]);
     }
 }

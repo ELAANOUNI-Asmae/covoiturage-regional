@@ -10,11 +10,15 @@
         Bienvenue {{ app.user.prenom }} {{ app.user.nom }}.
     </p>
 
+    {# ==================== TRAJETS ACTIFS ==================== #}
+
+    <h2>Mes trajets publiés</h2>
+
     {% if tableaux is empty %}
 
         <div class="empty">
             <h2>Aucun trajet publié</h2>
-            <p>Vous n'avez publié aucun trajet pour le moment.</p>
+            <p>Vous n'avez aucun trajet actif pour le moment.</p>
         </div>
 
     {% else %}
@@ -54,23 +58,26 @@
                     <strong>Capacité du véhicule :</strong>
                     {{ trajet.nombrePlaces }} places
                 </p>
-                {% if trajet.statut == 'PUBLIE' %}
-    <form
-        method="post"
-        action="{{ path('conducteur_trajet_annuler', {id: trajet.id}) }}"
-        onsubmit="return confirm('Voulez-vous vraiment annuler ce trajet ? Toutes les réservations actives seront également annulées.');"
-    >
-        <input
-            type="hidden"
-            name="_token"
-            value="{{ csrf_token('annuler_trajet_' ~ trajet.id) }}"
-        >
 
-        <button type="submit" class="btn btn-danger">
-            Annuler le trajet
-        </button>
-    </form>
-{% endif %}
+                {% if trajet.statut == 'PUBLIE' %}
+
+                    <form
+                        method="post"
+                        action="{{ path('conducteur_trajet_annuler', {id: trajet.id}) }}"
+                        onsubmit="return confirm('Voulez-vous vraiment annuler ce trajet ? Toutes les réservations actives seront également annulées.');"
+                    >
+                        <input
+                            type="hidden"
+                            name="_token"
+                            value="{{ csrf_token('annuler_trajet_' ~ trajet.id) }}"
+                        >
+
+                        <button type="submit" class="btn btn-danger">
+                            Annuler le trajet
+                        </button>
+                    </form>
+
+                {% endif %}
 
                 <h3>Réservations reçues</h3>
 
@@ -98,24 +105,23 @@
                             </thead>
 
                             <tbody>
+
                                 {% for reservation in tableau.reservations %}
+
                                     <tr>
+
                                         <td>
                                             {{ reservation.passager.prenom }}
                                             {{ reservation.passager.nom }}
+
+                                            <br>
+
+                                            <a href="{{ path('utilisateur_profil', {
+                                                id: reservation.passager.id
+                                            }) }}">
+                                                Voir le profil
+                                            </a>
                                         </td>
-                                        <td>
-    {{ reservation.passager.prenom }}
-    {{ reservation.passager.nom }}
-
-    <br>
-
-    <a href="{{ path('utilisateur_profil', {
-        id: reservation.passager.id
-    }) }}">
-        Voir le profil
-    </a>
-</td>
 
                                         <td>
                                             {{ reservation.etapeDepart.villeDepart }}
@@ -125,34 +131,183 @@
                                             {{ reservation.etapeArrivee.villeArrivee }}
                                         </td>
 
-                                        <td>{{ reservation.nombrePlaces }}</td>
+                                        <td>
+                                            {{ reservation.nombrePlaces }}
+                                        </td>
 
-                                        <td>{{ reservation.prixTotal }} DH</td>
+                                        <td>
+                                            {{ reservation.prixTotal }} DH
+                                        </td>
 
-                                        <td>{{ reservation.statut }}</td>
+                                        <td>
+                                            {{ reservation.statut }}
+                                        </td>
 
                                         <td>
                                             {{ reservation.dateReservation|date('d/m/Y H:i') }}
                                         </td>
+
                                         <td>
-    {% if trajet.statut == 'TERMINE'
-        and reservation.statut == 'TERMINEE' %}
-        <a
-            href="{{ path('trajet_avis_nouveau', {
-                id: trajet.id,
-                destinataireId: reservation.passager.id
-            }) }}"
-            class="btn btn-primary"
-        >
-            Laisser un avis
-        </a>
-    {% else %}
-        —
-    {% endif %}
-</td>
+
+                                            {% if trajet.statut == 'TERMINE'
+                                                and reservation.statut == 'TERMINEE' %}
+
+                                                <a
+                                                    href="{{ path('trajet_avis_nouveau', {
+                                                        id: trajet.id,
+                                                        destinataireId: reservation.passager.id
+                                                    }) }}"
+                                                    class="btn btn-primary"
+                                                >
+                                                    Laisser un avis
+                                                </a>
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </td>
+
                                     </tr>
+
                                 {% endfor %}
+
                             </tbody>
+                        </table>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endfor %}
+
+    {% endif %}
+
+    {# ==================== HISTORIQUE ==================== #}
+
+    <hr>
+
+    <h1>Historique de mes trajets</h1>
+
+    {% if historique is empty %}
+
+        <div class="empty">
+            <h2>Aucun historique</h2>
+            <p>Vous n'avez pas encore de trajets terminés ou annulés.</p>
+        </div>
+
+    {% else %}
+
+        {% for tableau in historique %}
+
+            {% set trajet = tableau.trajet %}
+            {% set etapes = tableau.etapes %}
+
+            <section class="card">
+
+                <h2>Trajet #{{ trajet.id }}</h2>
+
+                <p>
+                    <strong>Statut :</strong>
+
+                    {% if trajet.statut == 'TERMINE' %}
+
+                        <span style="color: #176b50;">
+                            Terminé
+                        </span>
+
+                    {% elseif trajet.statut == 'ANNULE' %}
+
+                        <span style="color: #b83232;">
+                            Annulé
+                        </span>
+
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Date du départ :</strong>
+                    {{ trajet.dateHeureDepart|date('d/m/Y H:i') }}
+                </p>
+
+                <p>
+                    <strong>Itinéraire :</strong>
+
+                    {% if etapes is not empty %}
+
+                        {{ (etapes|first).villeDepart }}
+                        →
+                        {{ (etapes|last).villeArrivee }}
+
+                    {% else %}
+
+                        Itinéraire non renseigné
+
+                    {% endif %}
+                </p>
+
+                <h3>Réservations</h3>
+
+                {% if tableau.reservations is empty %}
+
+                    <div class="empty">
+                        Aucune réservation pour ce trajet.
+                    </div>
+
+                {% else %}
+
+                    <div class="table-wrapper">
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Passager</th>
+                                    <th>Places</th>
+                                    <th>Prix total</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for reservation in tableau.reservations %}
+
+                                    <tr>
+
+                                        <td>
+                                            {{ reservation.passager.prenom }}
+                                            {{ reservation.passager.nom }}
+
+                                            <br>
+
+                                            <a href="{{ path('utilisateur_profil', {
+                                                id: reservation.passager.id
+                                            }) }}">
+                                                Voir le profil
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            {{ reservation.nombrePlaces }}
+                                        </td>
+
+                                        <td>
+                                            {{ reservation.prixTotal }} DH
+                                        </td>
+
+                                        <td>
+                                            {{ reservation.statut }}
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
                         </table>
                     </div>
 
