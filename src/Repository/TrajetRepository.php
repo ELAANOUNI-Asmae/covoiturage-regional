@@ -16,28 +16,57 @@ class TrajetRepository extends ServiceEntityRepository
         parent::__construct($registry, Trajet::class);
     }
 
-//    /**
-//     * @return Trajet[] Returns an array of Trajet objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('t')
-//            ->andWhere('t.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('t.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Recherche les trajets entre deux villes.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function rechercherTrajets(
+        string $villeDepart,
+        string $villeArrivee,
+        ?\DateTimeImmutable $dateDepart = null
+    ): array {
+        $queryBuilder = $this->createQueryBuilder('t')
+            ->select(
+                't.id AS trajetId',
+                't.nombrePlaces AS capacite',
+                't.dateHeureDepart AS dateHeureDepart',
+                'depart.id AS etapeDepartId',
+                'depart.villeDepart AS villeDepart',
+                'depart.heureDepart AS heureDepart',
+                'depart.ordre AS ordreDepart',
+                'arrivee.id AS etapeArriveeId',
+                'arrivee.villeArrivee AS villeArrivee',
+                'arrivee.heureArrivee AS heureArrivee',
+                'arrivee.ordre AS ordreArrivee',
+                'conducteur.nom AS conducteurNom',
+                'conducteur.prenom AS conducteurPrenom'
+            )
+            ->innerJoin('t.etapes', 'depart')
+            ->innerJoin('t.etapes', 'arrivee')
+            ->innerJoin('t.conducteur', 'conducteur')
+            ->andWhere('t.statut = :statut')
+            ->andWhere('LOWER(depart.villeDepart) = LOWER(:villeDepart)')
+            ->andWhere('LOWER(arrivee.villeArrivee) = LOWER(:villeArrivee)')
+            ->andWhere('depart.ordre < arrivee.ordre')
+            ->setParameter('statut', Trajet::STATUT_PUBLIE)
+            ->setParameter('villeDepart', trim($villeDepart))
+            ->setParameter('villeArrivee', trim($villeArrivee))
+            ->orderBy('depart.heureDepart', 'ASC');
 
-//    public function findOneBySomeField($value): ?Trajet
-//    {
-//        return $this->createQueryBuilder('t')
-//            ->andWhere('t.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        if ($dateDepart !== null) {
+            $debutJournee = $dateDepart->setTime(0, 0, 0);
+            $lendemain = $debutJournee->modify('+1 day');
+
+            $queryBuilder
+                ->andWhere('depart.heureDepart >= :debutJournee')
+                ->andWhere('depart.heureDepart < :lendemain')
+                ->setParameter('debutJournee', $debutJournee)
+                ->setParameter('lendemain', $lendemain);
+        }
+
+        return $queryBuilder
+            ->getQuery()
+            ->getScalarResult();
+    }
 }
