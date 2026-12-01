@@ -94,6 +94,61 @@ class ReservationServiceTest extends KernelTestCase
             $deuxiemeReservation
         );
     }
+    public function testAnnulationReservationLibereLesPlaces(): void
+{
+    [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+    // 1. Le premier passager réserve les deux places.
+    $premiereReservation = $this->creerReservation(
+        $passager,
+        $etapes[0],
+        $etapes[1],
+        2
+    );
+
+    $this->reservationService->creerReservation($premiereReservation);
+
+    // 2. La réservation est annulée.
+    $premiereReservation->setStatut(
+        Reservation::STATUT_ANNULE
+    );
+
+    $this->entityManager->flush();
+
+    // 3. Un nouveau passager demande les deux places.
+    $nouveauPassager = (new Utilisateur())
+        ->setEmail('nouveau-'.bin2hex(random_bytes(6)).'@example.com')
+        ->setNom('Test')
+        ->setPrenom('Nouveau')
+        ->setTelephone('0677777777')
+        ->setPassword('mot-de-passe-test')
+        ->setRoles(['ROLE_USER']);
+
+    $this->entityManager->persist($nouveauPassager);
+    $this->entityManager->flush();
+
+    $deuxiemeReservation = $this->creerReservation(
+        $nouveauPassager,
+        $etapes[0],
+        $etapes[1],
+        2
+    );
+
+    // 4. La réservation doit être acceptée.
+    $this->reservationService->creerReservation($deuxiemeReservation);
+
+    self::assertSame(
+        Reservation::STATUT_ANNULE,
+        $premiereReservation->getStatut()
+    );
+
+    self::assertNotNull($deuxiemeReservation->getId());
+
+    self::assertSame(
+        Reservation::STATUT_EN_ATTENTE,
+        $deuxiemeReservation->getStatut()
+    );
+}
     public function testReservationsSurPortionsQuiSeChevauchentRespectentLaCapacite(): void
     {
         [$trajet, $etapes, $passager] = $this->creerContexte(2);
