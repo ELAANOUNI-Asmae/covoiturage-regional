@@ -225,7 +225,13 @@
                 </div>
 
             </article>
-
+            <a href="{{ path('reservation_nouvelle', {
+                trajetId: trajet.trajetId,
+                etapeDepartId: trajet.etapeDepartId,
+                etapeArriveeId: trajet.etapeArriveeId
+            }) }}">
+                <button type="button">Réserver</button>
+            </a>
         {% else %}
 
             <div class="empty">
