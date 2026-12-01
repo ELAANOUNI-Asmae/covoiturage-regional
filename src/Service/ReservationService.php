@@ -59,7 +59,7 @@ class ReservationService
         if (
             $ordreDepart === null
             || $ordreArrivee === null
-            || $ordreDepart >= $ordreArrivee
+            || $ordreDepart > $ordreArrivee
         ) {
             throw new DomainException(
                 'Les étapes de départ et d’arrivée sont invalides.'
