@@ -262,6 +262,22 @@ public function testReservationAvecOrdreInverseEstRefusee(): void
 
     $reservation->setEtapeArrivee($etapes[0]);
 }
+    public function testCalculPrixTotalPourPlusieursPortionsEtPlaces(): void
+{
+    [$trajet, $etapes, $passager] = $this->creerContexte(2);
+
+    $reservation = $this->creerReservation(
+        $passager,
+        $etapes[0],
+        $etapes[2],
+        2
+    );
+
+    $reservation->calculerPrixTotal();
+
+    // (50 + 100 + 120) × 2 = 540 DH
+    self::assertSame('540.00', $reservation->getPrixTotal());
+}
 
     private function creerContexte(int $capacite): array
     {
