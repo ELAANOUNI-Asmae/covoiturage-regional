@@ -75,6 +75,45 @@ Ouvrir ensuite l'application :
 
 Pour les détails, consulter [`INSTALL.md`](INSTALL.md).
 
+## Comptes de démonstration
+
+Les comptes suivants permettent de tester les différentes fonctionnalités de l'application.
+
+| Utilisateur | Adresse e-mail | Mot de passe | Rôle |
+|---|---|---|---|
+| Youssef Amrani | youssef@example.com | Password123! | Conducteur |
+| Salma Bennani | salma@example.com | Password123! | Conductrice |
+| Amine Alaoui | amine@example.com | Password123! | Passager |
+| Nour Idrissi | nour@example.com | Password123! | Passagère |
+
+**Mot de passe commun :** `Password123!`
+
+### Accès à l'application
+
+- Application : http://localhost:8081/
+- Page de connexion : http://localhost:8081/connexion
+
+### Exemples de trajets à rechercher
+
+Pour tester la recherche de trajets et les réservations, voici quelques exemples :
+
+| Ville de départ | Ville d'arrivée | Utilisation |
+|---|---|---|
+| Agadir | Marrakech | Recherche d'un trajet direct |
+| Agadir | Casablanca | Recherche d'un trajet longue distance |
+| Marrakech | Essaouira | Recherche d'un trajet régional |
+| Agadir | Essaouira | Recherche d'un trajet avec étape intermédiaire |
+
+**Conseil pour la démonstration :**
+1. Connectez-vous avec le compte d'Amine ou de Nour.
+2. Accédez à la recherche de trajets.
+3. Saisissez une ville de départ et une ville d'arrivée.
+4. Consultez les trajets disponibles et leurs informations.
+5. Effectuez une réservation pour tester le parcours passager.
+6. Connectez-vous avec Youssef ou Salma pour tester le tableau de bord conducteur.
+
+> Remarque : les trajets disponibles dépendent des données chargées dans la base de données via les fixtures. Les exemples ci-dessus sont des pistes de recherche ; vérifiez leur disponibilité dans les données de démonstration.
+
 ## Tests
 
 Lancer les tests depuis le conteneur applicatif :
